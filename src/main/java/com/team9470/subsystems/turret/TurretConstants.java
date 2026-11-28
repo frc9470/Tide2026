@@ -40,7 +40,7 @@ public final class TurretConstants {
         kTurretConfig.Feedback.SensorToMechanismRatio = TURRET_TO_GEAR_RATIO;
         kTurretConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         kTurretConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        kTurretConfig.CurrentLimits.StatorCurrentLimit = 40;
+        kTurretConfig.CurrentLimits.StatorCurrentLimit = 20;
         kTurretConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         kTurretConfig.Slot0.withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign);
     

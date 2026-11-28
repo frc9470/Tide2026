@@ -16,18 +16,18 @@ public class IntakeConstants {
 
 
     //fix
-    public static final double kIntakeStatorCurrentLimit = 40.0;
-    public static final double kIntakeSupplyCurrentLimit = 40.0;
+    public static final double kIntakeStatorCurrentLimit = 30.0;
+    public static final double kIntakeSupplyCurrentLimit = 30.0;
 
-    public static final double kRollerStatorCurrentLimit = 40.0;
-    public static final double kRollerSupplyCurrentLimit = 40.0;
+    public static final double kRollerStatorCurrentLimit = 30.0;
+    public static final double kRollerSupplyCurrentLimit = 30.0;
 
-    public static final double kKickerStatorCurrentLimit = 40.0;
-    public static final double kKickerSupplyCurrentLimit = 40.0;
+    public static final double kKickerStatorCurrentLimit = 30.0;
+    public static final double kKickerSupplyCurrentLimit = 30.0;
 
     //homing constants
     public static final double kHomingVoltage = 5.0;
-    public static final double kStallCurrent = 30.0;
+    public static final double kStallCurrent = 20.0;
     public static final double kStallVelocity = 0.1;
     public static final double kStallTime = 0.2;
     public static final double kHome = 1.0;
