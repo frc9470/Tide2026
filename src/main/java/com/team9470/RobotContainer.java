@@ -81,12 +81,15 @@ public class RobotContainer {
         .withRotationalDeadband(maxAngularRate * 0.1)
         .withDriveRequestType(SwerveModule.DriveRequestType.OpenLoopVoltage);
     SwerveRequest.SwerveDriveBrake xLock = new SwerveRequest.SwerveDriveBrake();
+    
+   swerve.setDefaultCommand(swerve.applyRequest(() -> {
+    double limitedSpeed = driver.getRightTriggerAxis() > 0.3 ? maxSpeed * TurretConstants.speedCap : maxSpeed;
 
-    swerve.setDefaultCommand(swerve.applyRequest(() -> drive
-        .withVelocityX(-driver.getLeftX() * maxSpeed )
-        .withVelocityY(-driver.getLeftY() * maxSpeed )
-        .withRotationalRate(driver.getRightX() * maxAngularRate )));
-    driver.x().whileTrue(swerve.applyRequest(() -> xLock));
+    return drive
+        .withVelocityX(-driver.getLeftX() * limitedSpeed)
+        .withVelocityY(-driver.getLeftY() * limitedSpeed)
+        .withRotationalRate(driver.getRightX() * limitedSpeed);
+}));
     // driver.rightStick().onTrue(Commands.runOnce(swerve::seedFieldCentric, swerve));
     driver.back().and(DriverStation::isTestEnabled)
         .whileTrue(new WheelRadiusCharacterization(swerve));
@@ -125,6 +128,8 @@ new Trigger(() -> driver.getRightTriggerAxis() > 0.3)
     .whileTrue(new RunCommand(() -> dye.feed(), dye))
     .onFalse(new InstantCommand(() -> dye.reverse(), dye));
 
+new Trigger(driver.a())
+.onTrue(new InstantCommand(() -> limelight.resetPose()));
 // Intake
 // new Trigger(() -> driver.getLeftTriggerAxis() > 0.3)
 //      .whileTrue(intake.getAgitateCommand());

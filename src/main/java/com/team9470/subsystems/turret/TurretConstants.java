@@ -13,7 +13,6 @@ public final class TurretConstants {
     }
     public static final Angle upperLimit = Units.Degrees.of(-225);
     public static final Angle lowerLimit = Units.Degrees.of(135);
-    public static final double tof = 0.6;
     public static final double speedCap = 0.6;
     public static final double kP = 50;
     public static final double kD = 0.5;

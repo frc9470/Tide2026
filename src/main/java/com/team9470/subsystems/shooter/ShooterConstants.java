@@ -10,13 +10,14 @@ import edu.wpi.first.units.measure.Angle;
 public final class ShooterConstants {
     private ShooterConstants() {
     }
+    public static Boolean SOTM = false;
     public static final Angle upperLimit = Units.Degrees.of(0);
     public static final Angle lowerLimit = Units.Degrees.of(50);
     public static final double CRUISE_VELOCITY = 2;
     public static final double ACCELERATION = 15; 
     public static final double JERK = 0; 
 
-    public static final double kP = 1000.0;
+    public static final double kP = 100.0;
     public static final double kD = 0.0;
     public static final double kS = 0.0;
     public static final double kV = 0.0;
@@ -39,11 +40,11 @@ public final class ShooterConstants {
     public static double kStallCurrent = 20.0;
     public static double kStallVelocity = 2.0;
     public static double kStallTime = 0.05;
-    public static double tof;
+    public static double tof = 0;
 
 
-    public static final double SHOOTER_GEAR_RATIO1 = 20.0 / 36.0; 
-    public static final double SHOOTER_GEAR_RATIO2 = 1;
+    public static final double SHOOTER_GEAR_RATIO1 = 36.0 / 20.0; 
+    public static final double SHOOTER_GEAR_RATIO2 = 1.0;
     public static final double HOOD_GEAR_RATIO = (290.0 / 22.0) * (22.0 / 20.0) * (24.0 / 8.0); 
 
     public static final TalonFXConfiguration kHoodConfig = new TalonFXConfiguration();

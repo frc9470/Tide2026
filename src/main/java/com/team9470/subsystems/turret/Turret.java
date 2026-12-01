@@ -10,6 +10,7 @@ import com.team254.lib.drivers.TalonFXFactory;
 import com.team254.lib.drivers.TalonUtil;
 import com.team9470.FieldConstants;
 import com.team9470.Ports;
+import com.team9470.subsystems.shooter.ShooterConstants;
 import com.team9470.subsystems.swerve.Swerve;
 import com.team9470.subsystems.vision.Limelight;
 
@@ -135,18 +136,29 @@ private void calculateTargetHub() {
 
     double fieldAngle = offset.getAngle().getDegrees();
     double turretAngle = MathUtil.inputModulus( fieldAngle - robotPose.getRotation().getDegrees() - 180, -225, 135);
-    SmartDashboard.putNumber("Distance", offset.getNorm());
+
+    if(ShooterConstants.SOTM){
+        Pose2d Pose = Swerve.getInstance().getPose();
+        Translation2d Offset = new Pose2d(new Translation2d(FieldConstants.Hub.topCenterPoint.getX(), FieldConstants.Hub.topCenterPoint.getY()), new Rotation2d()).minus(Pose).getTranslation();
+        Translation2d velocityVector = new Translation2d(Swerve.getInstance().getChassisSpeeds().vxMetersPerSecond,Swerve.getInstance().getChassisSpeeds().vyMetersPerSecond).rotateBy(Pose.getRotation());
+        velocityVector.times(ShooterConstants.tof);
+        Offset.minus(velocityVector);
+        fieldAngle = Offset.getAngle().getDegrees();
+        turretAngle = MathUtil.inputModulus( fieldAngle - Pose.getRotation().getDegrees() - 180, -225, 135);
+
+    }
     setTargetAngle(Degrees.of(turretAngle));
+    
 }
     
 
-    public static Angle calculateTarget() {
-        Pose2d robotPose = Swerve.getInstance().getPose();
-        Translation2d offset = new Pose2d(new Translation2d(FieldConstants.Hub.topCenterPoint.getX(), FieldConstants.Hub.topCenterPoint.getY()), new Rotation2d()).minus(robotPose).getTranslation();
-        Translation2d velocityVector = new Translation2d(Swerve.getInstance().getChassisSpeeds().vxMetersPerSecond,Swerve.getInstance().getChassisSpeeds().vyMetersPerSecond).rotateBy(robotPose.getRotation());
-        velocityVector.times(TurretConstants.tof);
-        return offset.minus(velocityVector).getAngle().getMeasure().plus(Radians.of(Math.PI));
-    }
+    // public static Angle calculateTarget() {
+    //     Pose2d robotPose = Swerve.getInstance().getPose();
+    //     Translation2d offset = new Pose2d(new Translation2d(FieldConstants.Hub.topCenterPoint.getX(), FieldConstants.Hub.topCenterPoint.getY()), new Rotation2d()).minus(robotPose).getTranslation();
+    //     Translation2d velocityVector = new Translation2d(Swerve.getInstance().getChassisSpeeds().vxMetersPerSecond,Swerve.getInstance().getChassisSpeeds().vyMetersPerSecond).rotateBy(robotPose.getRotation());
+    //     velocityVector.times(TurretConstants.tof);
+    //     return offset.minus(velocityVector).getAngle().getMeasure().plus(Radians.of(Math.PI));
+    // }
     // private void calculateTargetPass() {
         
     //     Pose2d robotPose = poseSlave.getPose();

@@ -31,7 +31,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import static edu.wpi.first.units.Units.*;
 public class Shooter extends SubsystemBase {
 
-    // private final TalonFX shooterMotor1;
+    private final TalonFX shooterMotor1;
     private final TalonFX shooterMotor2;
     private final TalonFX shooterMotor3;
     private final TalonFX shooterMotor4;
@@ -54,24 +54,24 @@ public class Shooter extends SubsystemBase {
         cachedPivotKD = ShooterConstants.kHoodConfig.Slot0.kD,
         cachedPivotKS = ShooterConstants.kHoodConfig.Slot0.kS,
         cachedPivotKG = ShooterConstants.kHoodConfig.Slot0.kG,
-        cachedPivotKV = ShooterConstants.kHoodConfig.Slot0.kV;
-
+        cachedPivotKV = ShooterConstants.kHoodConfig.Slot0.kV,
+        cachedTof = ShooterConstants.tof;
     public Shooter(Limelight swerve) {
         poseSlave = swerve;
         hoodMotor = TalonFXFactory.createDefaultTalon(Ports.HOOD_MOTOR);
         
-        //shooterMotor1 = TalonFXFactory.createDefaultTalon(Ports.SHOOTER_MOTOR1); 
+        shooterMotor1 = TalonFXFactory.createDefaultTalon(Ports.SHOOTER_MOTOR1); 
         shooterMotor2 = TalonFXFactory.createDefaultTalon(Ports.SHOOTER_MOTOR2); 
         shooterMotor3 = TalonFXFactory.createDefaultTalon(Ports.SHOOTER_MOTOR3); 
         shooterMotor4 = TalonFXFactory.createDefaultTalon(Ports.SHOOTER_MOTOR4); 
         
-        // TalonUtil.applyAndCheckConfiguration(shooterMotor1, ShooterConstants.getFrontShooterConfig());
+        TalonUtil.applyAndCheckConfiguration(shooterMotor1, ShooterConstants.getFrontShooterConfig());
         TalonUtil.applyAndCheckConfiguration(shooterMotor2, ShooterConstants.getFrontShooterConfig());
         TalonUtil.applyAndCheckConfiguration(shooterMotor3, ShooterConstants.getBackShooterConfig());
         TalonUtil.applyAndCheckConfiguration(shooterMotor4, ShooterConstants.getBackShooterConfig());
         TalonUtil.applyAndCheckConfiguration(hoodMotor, ShooterConstants.kHoodConfig);
 
-        
+        SmartDashboard.putNumber("Shooter/tof", cachedTof);
         SmartDashboard.putNumber("Hood/PID/kP", cachedPivotKP);
         SmartDashboard.putNumber("Hood/PID/kI", cachedPivotKI);
         SmartDashboard.putNumber("Hood/PID/kD", cachedPivotKD);
@@ -113,7 +113,7 @@ public class Shooter extends SubsystemBase {
         //setTargetVelocity(targetShooterVelocity);
         // setTargetAngle(calculateHoodAngle());
         // setTargetVelocity(calculateVelocity());
-        // shooterMotor1.setControl(motionMagic.withVelocity(targetShooterVelocity));
+        shooterMotor1.setControl(motionMagic.withVelocity(targetShooterVelocity));
             shooterMotor2.setControl(motionMagic.withVelocity(targetShooterVelocity));
             shooterMotor3.setControl(motionMagic.withVelocity(targetShooterVelocity));
             shooterMotor4.setControl(motionMagic.withVelocity(targetShooterVelocity));
@@ -138,6 +138,8 @@ public class Shooter extends SubsystemBase {
         cachedPivotKS = ShooterConstants.kHoodConfig.Slot0.kS;
         cachedPivotKG = ShooterConstants.kHoodConfig.Slot0.kG;
         cachedPivotKV = ShooterConstants.kHoodConfig.Slot0.kV;
+        cachedTof = ShooterConstants.tof;
+        double tof = SmartDashboard.getNumber("Shooter/tof", cachedTof);
         double pivotKP = SmartDashboard.getNumber("Hood/PID/kP", cachedPivotKP);
         double pivotKI = SmartDashboard.getNumber("Hood/PID/kI", cachedPivotKI);
         double pivotKD = SmartDashboard.getNumber("Hood/PID/kD", cachedPivotKD);
@@ -154,6 +156,9 @@ public class Shooter extends SubsystemBase {
             Slot0Configs newPivotGains = new Slot0Configs()
                     .withKP(pivotKP).withKI(pivotKI).withKD(pivotKD).withKG(pivotKG).withKS(pivotKS).withKV(pivotKV).withStaticFeedforwardSign(StaticFeedforwardSignValue.UseClosedLoopSign).withGravityType(GravityTypeValue.Arm_Cosine).withGravityArmPositionOffset(Units.Degrees.of(0));
             hoodMotor.getConfigurator().apply(newPivotGains);
+        }
+        if(cachedTof != tof){
+            ShooterConstants.tof = cachedTof;
         }
         targetHoodAngle = calculateHoodAngle();
         targetShooterVelocity = (calculateVelocity());
@@ -222,12 +227,14 @@ public class Shooter extends SubsystemBase {
     //double turretAngle = MathUtil.inputModulus( fieldAngle - robotPose.getRotation().getDegrees() - 180, -225, 135);
     SmartDashboard.putNumber("Distance", offset.getNorm());
     distance = offset.getNorm();
-    //setTargetAngle(Degrees.of(turretAngle));
-        // Pose2d robotPose = poseSlave.getPose();
-        // Translation2d offset = new Pose2d(new Translation2d(FieldConstants.Hub.topCenterPoint.getX(), FieldConstants.Hub.topCenterPoint.getY()), new Rotation2d()).minus(robotPose).getTranslation();
-        // Translation2d velocityVector = new Translation2d(Swerve.getInstance().getChassisSpeeds().vxMetersPerSecond,Swerve.getInstance().getChassisSpeeds().vyMetersPerSecond).rotateBy(robotPose.getRotation());
-        // velocityVector.times(ShooterConstants.tof);
-        // distance = offset.minus(velocityVector).getNorm();
+    if(ShooterConstants.SOTM){
+        Pose2d Pose = Swerve.getInstance().getPose();
+        Translation2d Offset = new Pose2d(new Translation2d(FieldConstants.Hub.topCenterPoint.getX(), FieldConstants.Hub.topCenterPoint.getY()), new Rotation2d()).minus(Pose).getTranslation();
+        Translation2d velocityVector = new Translation2d(Swerve.getInstance().getChassisSpeeds().vxMetersPerSecond,Swerve.getInstance().getChassisSpeeds().vyMetersPerSecond).rotateBy(Pose.getRotation());
+        velocityVector.times(ShooterConstants.tof);
+        SmartDashboard.putNumber("Distance", offset.getNorm());
+        distance = Offset.minus(velocityVector).getNorm();
+    }
     }
 
     private void calculateTargetPass() {
